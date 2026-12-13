@@ -78,7 +78,7 @@ jobs:
 
     - name: Deploy with Helm
       run: |
-        helm upgrade devsecops-demo helm/devsecops-demo --set image.tag=${{ github.sha }}
+        helm upgrade devsecops-demo helm/devsecops-demo --set image.repository=ghcr.io/aparadhiakhil/secure-devsecops-demo --set image.tag=${{ github.sha }}
 
     - name: Verify Rollout
       run: |
