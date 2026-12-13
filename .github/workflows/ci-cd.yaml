@@ -40,8 +40,13 @@ jobs:
           scan-type: fs
           scan-ref: .
 
+<<<<<<< HEAD
       - name: Login to GHCR.io
         run: echo "${{ secrets.GHCR_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+=======
+      - name: Login to GHCR
+        run: echo "${{ secrets.token }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+>>>>>>> 1a136a3b7d002fbe4bac7696303f622cab9f41db
 
       - name: Verify Variables Show Context
         run: |
