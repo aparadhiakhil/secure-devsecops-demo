@@ -18,22 +18,20 @@ jobs:
           fetch-depth: 0
      
       - name: Install Gitleaks
-          run: |
-            wget 
+        run: |
+          wget 
       https://github.com/gitleaks/gitleaks/releases/latest/download/gitleaks_linux_x64.tar.gz
-            tar -xzf gitleaks_linux_x64.tar.gz
-            chmod +x gitleaks
-            sudo mv gitleaks /usr/local/bin/
+          tar -xzf gitleaks_linux_x64.tar.gz
+          chmod +x gitleaks
+          sudo mv gitleaks /usr/local/bin/
 
-        - name: Verify Gitleaks
-            run: |
-              gitleaks version
+      - name: Verify Gitleaks
+        run: |
+          gitleaks version
 
-        - name: Run Gitleaks
-          run: |
-            gitleaks detect --source .
-
-
+      - name: Run Gitleaks
+        run: |
+          gitleaks detect --source .
 
       - name: Setup Python
         uses: actions/setup-python@v5
