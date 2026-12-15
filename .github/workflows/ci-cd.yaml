@@ -89,6 +89,7 @@ jobs:
         echo "⏳==== Searching Helm charts in Helm Hub ==="
 
         helm search hub ingress-nginx
+        
         helm search hub argo-cd
 
         echo " 📝 Next, we will add helm charts"
