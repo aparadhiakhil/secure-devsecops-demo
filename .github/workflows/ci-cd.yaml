@@ -80,3 +80,14 @@ jobs:
     - name: Create kind Cluster 
       run: |
         kind create cluster --name mydemo --config k8s/kind-config.yaml
+
+    - name: Search Available charts
+      run: |
+        echo "⏳==== Searching Helm charts in Helm Hub ==="
+
+        helm search hub ingress-nginx
+        helm search hub argo-cd
+
+        echo " 📝 Next, we will add helm charts"
+
+
