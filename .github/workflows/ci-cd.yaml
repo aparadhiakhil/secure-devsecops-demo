@@ -78,7 +78,8 @@ jobs:
       uses: actions/checkout@v4
 
     - name: deploy argocd app to k8s
-      run: kubectl apply -f gitops/argocd-app.yaml
+      run: | 
+        kubectl apply -f gitops/argocd-app.yaml
       
     # - name: Deploy with Helm
     #   run: |
