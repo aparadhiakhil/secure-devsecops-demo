@@ -69,18 +69,21 @@ jobs:
           docker push \
             ghcr.io/${{ github.repository_owner }}/secure-devsecops-demo:${{ github.sha }}
 
-  # deploy:
-  #   needs: build 
-  #   runs-on: self-hosted
+  deploy:
+    needs: build 
+    runs-on: self-hosted
 
-  #   steps:
-  #   - name: Checkout Source
-  #     uses: actions/checkout@v4
+    steps:
+    - name: Checkout Source
+      uses: actions/checkout@v4
 
-  #   - name: Deploy with Helm
-  #     run: |
-  #       helm upgrade devsecops-demo helm/devsecops-demo --set image.repository=ghcr.io/aparadhiakhil/secure-devsecops-demo --set image.tag=${{ github.sha }}
+    - name: deploy argocd app to k8s
+      run: kubectl apply -f gitops/argocd-app.yaml
+      
+    # - name: Deploy with Helm
+    #   run: |
+    #     helm upgrade devsecops-demo helm/devsecops-demo --set image.repository=ghcr.io/aparadhiakhil/secure-devsecops-demo --set image.tag=${{ github.sha }}
 
-  #   - name: Verify Rollout
-  #     run: |
-  #       kubectl rollout status deployment/devsecops-demo
+    # - name: Verify Rollout
+    #   run: |
+    #     kubectl rollout status deployment/devsecops-demo
