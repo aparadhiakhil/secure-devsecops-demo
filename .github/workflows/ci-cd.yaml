@@ -92,6 +92,6 @@ jobs:
         
         helm search hub argo-cd
 
-        echo " 📝 Next, we will add helm charts"
+        echo "Next, we will add helm charts"
 
 
