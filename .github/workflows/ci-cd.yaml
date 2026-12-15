@@ -77,14 +77,6 @@ jobs:
     - name: Checkout Source
       uses: actions/checkout@v4
 
-    - name: deploy argocd app to k8s
-      run: | 
-        kubectl apply -f gitops/argocd-app.yaml
-      
-    # - name: Deploy with Helm
-    #   run: |
-    #     helm upgrade devsecops-demo helm/devsecops-demo --set image.repository=ghcr.io/aparadhiakhil/secure-devsecops-demo --set image.tag=${{ github.sha }}
-
-    # - name: Verify Rollout
-    #   run: |
-    #     kubectl rollout status deployment/devsecops-demo
+    - name: Create kind Cluster 
+      run: |
+        kind create cluster --name mydemo --config k8s/kind-config.yaml
