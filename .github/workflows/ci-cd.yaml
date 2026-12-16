@@ -85,14 +85,13 @@ jobs:
         fi
 
     - name: Search Available charts
+      shell: bash
       run: |
         echo "⏳==== Searching Helm charts in Helm Hub ==="
 
-        helm search hub ingress-nginx -o json | jq '.[] | {url,repository,description}'
+        helm search hub ingress-nginx -o json | jq '.[] | select(.repository.name == "ingress-nginx") | {url,repository,description}'
 
         echo "⌛ Searching Argo-cd Helm chart"
-        helm search hub argo-cd -o json | jq '.[] |  {url,repository,description}'
+        helm search hub argo-cd -o json | jq '.[] | select(.repository.name == "argo") | {url,repository,description}'
 
         echo "Next, we will add helm charts"
-
-
