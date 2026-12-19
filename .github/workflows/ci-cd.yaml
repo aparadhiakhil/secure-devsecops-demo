@@ -95,3 +95,85 @@ jobs:
         helm search hub argo-cd -o json | jq '.[] | select(.repository.name == "argo") | {url,repository,description}'
 
         echo "Next, we will add helm charts"
+
+    - name: Add Helm Repositories 
+      shell: bash
+      run: |
+        if ! helm repo list | grep -qE "ingress-nginx|argo"; then
+          echo " ⏳ Adding ingress-nginx Helm repository"
+          helm repo add ingress-nginx https://kubernetes.github.io/ingress-nginx
+          echo " ⏳ Adding Argo Helm repository"
+          helm repo add argo https://argoproj.github.io/argo-helm
+        fi
+        helm repo update ingress-nginx argo
+
+    - name: Install Helm charts
+      shell: bash
+      run: |
+        if ! helm list -a | grep -qE "ingress-nginx|argo-cd"; then
+          echo " ⏳ Installing ingress-nginx && Argo-cd Helm charts"
+          helm upgrade --install ingress-nginx ingress-nginx/ingress-nginx \
+            --namespace ingress-nginx \
+            --create-namespace \
+            --set controller.publishService.enabled=true
+          
+          echo " ⏳ Installing Argo-cd Helm chart"
+          helm upgrade --install argo-cd argo/argo-cd \
+            --namespace argocd \
+            --create-namespace \
+            --set server.service.type=LoadBalancer
+        fi
+
+    - name: Wait for Argo-cd to be ready 
+      shell: bash
+      run: |
+        echo " ⏳ Waiting for Argo-cd to be ready"
+        kubectl wait --for=condition=available --timeout=300s deployment/argo-cd-argocd-server -n argocd
+
+    - name: Create Argo-cd Application
+      shell: bash
+      run: |
+        echo " ⏳ Creating Argo-cd Application"
+        kubectl apply -f k8s/argo-cd-app.yaml -n argocd
+
+    - name: Wait for Application to be ready
+      shell: bash   
+    run: |
+          echo " ⏳ Waiting for Application to be ready"
+          kubectl wait --for=condition=available --timeout=300s deployment/secure-devsecops-demo -n secure-devsecops-demo   
+
+    - name: Verify Application Deployment
+      shell: bash
+      run: |
+        echo " ⏳ Verifying Application Deployment"
+        kubectl get all -n secure-devsecops-demo
+
+    - name: Get Argo-cd Server URL
+      shell: bash
+      run: |
+        echo " ⏳ Getting Argo-cd Server URL"
+        ARGOCD_SERVER_URL=$(kubectl get svc argo-cd-argocd-server -n argocd -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
+        echo "Argo-cd Server URL: http://$ARGOCD_SERVER_URL"
+
+    - name: Get Argo-cd Admin Password
+      shell: bash
+      run: |
+        echo " ⏳ Getting Argo-cd Admin Password"
+        ARGOCD_ADMIN_PASSWORD=$(kubectl get secret argocd-initial-admin-secret -n argocd -o jsonpath='{.data.password}' | base64 --decode)
+        echo "Argo-cd Admin Password: $ARGOCD_ADMIN_PASSWORD" 
+
+    - name: Display Argo-cd Access Information
+      shell: bash
+      run: |
+        echo " ⏳ Displaying Argo-cd Access Information"
+        ARGOCD_SERVER_URL=$(kubectl get svc argo-cd-argocd-server -n argocd -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
+        ARGOCD_ADMIN_PASSWORD=$(kubectl get secret argocd-initial-admin-secret -n argocd -o jsonpath='{.data.password}' | base64 --decode)
+        echo "Argo-cd Server URL: http://$ARGOCD_SERVER_URL"
+        echo "Argo-cd Admin Password: $ARGOCD_ADMIN_PASSWORD"
+
+    - name: Display Application Access Information
+      shell: bash
+      run: |
+        echo " ⏳ Displaying Application Access Information"
+        APP_URL=$(kubectl get svc secure-devsecops-demo -n secure-devsecops-demo -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
+        echo "Application URL: http://$APP_URL"
